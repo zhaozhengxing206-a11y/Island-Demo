@@ -1,0 +1,11 @@
+.aitest/
+node_modules/
+dist/
+releases/
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+*.blend[0-9]*
+__pycache__/

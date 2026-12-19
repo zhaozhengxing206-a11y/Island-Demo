@@ -1,0 +1,16 @@
+{
+  "beacon": {
+    "title": "灯塔和看守小屋",
+    "source": "art/Workshop.blend",
+    "collection": "Beacon",
+    "file": "assets/beacon.glb",
+    "requiredNodes": []
+  },
+  "traveler": {
+    "title": "岛屿旅行者",
+    "source": "art/Workshop.blend",
+    "collection": "Scout",
+    "file": "assets/traveler.glb",
+    "requiredNodes": ["Traveler", "Body", "ArmL", "ArmR", "LegL", "LegR", "Scarf"]
+  }
+}

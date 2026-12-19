@@ -1,0 +1,34 @@
+{
+  "pine": {
+    "label": "砍伐松树", "tool": "axe", "hits": 3, "regrowHours": 6,
+    "radius": 0.295, "height": 3.6, "reward": {"wood": 5},
+    "zones": {"pines": {"reward": {"wood": 7}}}
+  },
+  "oak": {
+    "label": "砍伐阔叶树", "tool": "axe", "hits": 3, "regrowHours": 6,
+    "radius": 0.295, "height": 3.6, "reward": {"wood": 5},
+    "zones": {"pines": {"reward": {"wood": 7}}}
+  },
+  "ore": {
+    "label": "开采蓝晶矿", "tool": "pick", "hits": 4, "regrowHours": 12,
+    "radius": 0.72, "height": 1.09, "reward": {"stone": 4, "ore": 2},
+    "zones": {"ridge": {"label": "开采富蓝晶矿", "reward": {"stone": 4, "ore": 4}}}
+  },
+  "stone": {
+    "label": "开采岩石", "tool": "pick", "hits": 3, "regrowHours": 8,
+    "radius": 0.72, "height": 1.09, "reward": {"stone": 5}
+  },
+  "berry": {
+    "label": "采摘野莓", "tool": null, "hits": 1, "regrowHours": 3,
+    "radius": 0.44, "height": 0.63, "reward": {"berry": 4},
+    "zones": {"meadow": {"reward": {"berry": 6}}}
+  },
+  "log": {
+    "label": "捡拾浮木", "tool": null, "hits": 1, "regrowHours": 4,
+    "radius": 0.48, "height": 0.38, "reward": {"wood": 2}
+  },
+  "pebble": {
+    "label": "捡拾卵石", "tool": null, "hits": 1, "regrowHours": 4,
+    "radius": 0.48, "height": 0.38, "reward": {"stone": 2}
+  }
+}
