@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#207c94">
+  <meta name="application-name" content="windrest-isle">
+  <title>风栖岛 · 海岛生存</title>
+  <link rel="icon" type="image/svg+xml" href="./mark.svg">
+  <script type="module" crossorigin src="./assets/index-CZBib3lQ.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DhaTFe9V.css">
+</head>
+<body>
+  <canvas id="game" aria-label="风栖岛 3D 探索场景" tabindex="0"></canvas>
+  <div id="hud">
+    <header>
+      <div class="identity"><div class="brand"><img src="./mark.svg" alt=""><div><h1>风栖岛</h1><small id="clock">第 1 天　08:00</small></div></div>
+        <button id="almanac" title="时间与天气 (T)"></button>
+      </div>
+      <div class="actions">
+        <div id="score" class="glass" title="收集岛上的星芒" aria-live="polite">
+          <svg viewBox="0 0 32 32" fill="#ffcb36" stroke="#fff1ab" stroke-width="1.7" stroke-linejoin="round"><path d="m16 1 4.3 10.7L31 16l-10.7 4.3L16 31l-4.3-10.7L1 16l10.7-4.3Z"/><path d="M16 5v11H5l8-3z" fill="#fff9c8" stroke="none"/></svg>
+          <b id="number">0</b><span>/</span><strong id="total"></strong>
+        </div>
+        <button id="atlas" class="glass" title="岛屿地图 (M)" aria-label="岛屿地图"></button>
+        <button id="sound" class="glass" aria-label="开启声音" title="开启声音">
+          <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 8.6a5 5 0 0 1 0 6.8M19 5.7a9 9 0 0 1 0 12.6"/></svg>
+        </button>
+        <button id="help" class="glass" aria-label="操作指南" title="操作指南 (Esc)">
+          <svg viewBox="0 0 24 24"><path stroke-width="2.6" d="M7.7 7.8a4.4 4.4 0 1 1 6.4 4.1c-1.4.7-2.1 1.3-2.1 3"/><circle cx="12" cy="19.3" r=".7" fill="white"/></svg>
+        </button>
+      </div>
+    </header>
+    <button id="bearing" hidden></button>
+    <div id="message" role="status"></div>
+    <div id="quest"></div>
+    <div id="stats"></div>
+    <div id="prompt"></div>
+    <div id="belt"></div>
+    <div id="instruction"></div>
+    <button id="flight" class="glass" aria-label="自由飞行" title="自由飞行 (F)">
+      <svg viewBox="0 0 24 24"><path class="off" d="m2 10 20-8-8 20-3-9-9-3Zm9 3L22 2"/><g class="on"><circle cx="14" cy="4" r="2"/><path d="m5 13 3-4 5-1 3 4h4M13 8l-2 7-6 6m6-6 4 1 2 6"/></g></svg>
+    </button>
+    <div class="touch" id="pad"><div></div></div>
+    <button class="touch glass" id="jump" aria-label="跳跃或上升">↑</button>
+    <button class="touch glass" id="down" aria-label="下降">↓</button>
+  </div>
+  <dialog id="guide" aria-label="海岛生存菜单"></dialog>
+  <div id="loading"><img src="./mark.svg" alt=""><span>正在登岛…</span></div>
+</body>
+</html>
