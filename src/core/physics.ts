@@ -6,6 +6,7 @@ import {V} from './geometry'
 import type {Block,Room} from '../rooms/room'
 import {allRooms,places} from '../world/discovery'
 import {ridgeBlocks} from '../visuals/ridge'
+import {boundary} from '../world/terrain'
 
 const step=1/60
 const half=.705
@@ -157,7 +158,7 @@ export class Physics{
       this.vy=Math.max(-30,this.vy-21.5*step)
       const p=this.body.translation()
       const delta={x:velocity.x*step,y:this.vy*step,z:velocity.z*step}
-      const tx=p.x+delta.x,tz=p.z+delta.z,bound=this.room?0:edge(tx,tz)/.965
+      const tx=p.x+delta.x,tz=p.z+delta.z,bound=this.room?0:boundary(tx,tz)
       if(bound>1){delta.x=5+(tx-5)/bound-p.x;delta.z=tz/bound-p.z}
       this.motor.computeColliderMovement(this.capsule,delta,undefined,undefined,col=>!col.parent())
       const m=this.motor.computedMovement()
@@ -173,7 +174,7 @@ export class Physics{
       this.grounded=down
       this.coyote=down?.09:this.coyote-step
       let x=p.x+m.x,z=p.z+m.z
-      const ratio=this.room?0:edge(x,z)/.965
+      const ratio=this.room?0:boundary(x,z)
       if(ratio>1){x=5+(x-5)/ratio;z/=ratio}
       this.body.setNextKinematicTranslation({x,y:p.y+m.y,z})
       this.world.step()
@@ -181,7 +182,7 @@ export class Physics{
       pos.set(v.x,v.y-this.level-half-skin,v.z)
       if(this.room&&pos.y< -3){
         pos.set(...this.room.spawn);this.spawn(pos)
-      }else if(!this.room&&pos.y<.2){
+      }else if(!this.room&&pos.y< -1.25){
         pos.set(start[0],ground(...start),start[1]);this.spawn(pos)
       }
     }

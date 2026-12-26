@@ -81,8 +81,10 @@ function seascape(scene:T.Scene){
   sea.mesh(scene,false,seaMat)
   const foam=glints.mesh(scene,false,seaMat)
   const bank=clouds.mesh(scene,false,skyMat)
+  bank.name='CloudBank'
   isles.mesh(scene,false,skyMat)
   const sails=boat.mesh(scene,false,skyMat)
+  sails.name='DistantSails'
   const sky=C(0x85dcfa),night=C(0x14274f),dark=C(0x30518c)
   scene.background=sky
   const dome=new T.SphereGeometry(199,32,24),domeColors:number[]=[],stars:number[]=[]
@@ -396,6 +398,7 @@ function hob(scene:T.Scene,b:Parts,lit:Parts,blocks:Block[]){
     flames.rock(u,.11,.039,.077,.126,.033,0xffea6e)
   }
   const fire=flames.mesh(scene,false,new T.MeshBasicMaterial({vertexColors:true}))
+  fire.name='Hearth'
   fire.position.set(-.283,.477,z+.694)
   const glow=new T.PointLight(0xff791f,6,5.5,1.67)
   glow.position.set(-.284,.702,z+1.067)
@@ -585,6 +588,7 @@ function footprints(scene:T.Scene){
 function optic(scene:T.Scene,b:Parts,lit:Parts,blocks:Block[]){
   const z=-5.667,rotor=new Parts(),facets=new Parts(),mount=height+1.919
   const assembly=new T.Group()
+  assembly.name='Fresnel'
   assembly.position.set(0,mount,z)
   scene.add(assembly)
   blocks.push([0,height+1.64,z,2.051,3.28,2.051])

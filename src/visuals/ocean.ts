@@ -113,6 +113,8 @@ const waves=noise+`
     gl_FragColor=vec4(c,1.);
   }`
 
+// The offline Unity bake translates these two small fragment programs to HLSL.
+export const skySource={noise,atmosphere,waves}
 // Pack whole metres and the fractional part in RG. Linear interpolation
 // remains continuous through both byte carries and the seam at angle zero.
 function coastMap(){
@@ -169,6 +171,7 @@ export function makeOcean(scene:T.Scene){
   }
   const cloudMat=new T.MeshLambertMaterial({vertexColors:true,fog:false,emissive:0x8098ae})
   const vapor=clouds.mesh(scene,false,cloudMat)
+  vapor.name='Clouds'
   vapor.receiveShadow=false
   const backdrop=[[-44,-56,10],[-58,-49,6],[-25,-46,3.3],[-15,-81,7],[24,-53,7],
     [51,-42,13],[56,-32,6],[47,10,5],[61,55,21],[7,64,8],[-35,56,11],[-48,26,4],[-67,-2,13]]
@@ -213,6 +216,7 @@ export function makeOcean(scene:T.Scene){
     b.tri(new V(-.8,4.55,0),new V(0,4.29,0),new V(0,4.78,0),0xf65536)
     const boat=b.mesh(scene,false,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
     boat.position.set(x,.1,z)
+    boat.name='Dinghy'
     boat.scale.setScalar(s);boat.rotation.y=.54
     return boat
   })
@@ -222,6 +226,7 @@ export function makeOcean(scene:T.Scene){
   const gulls=Array.from({length:12},(_,i)=>{
     const root=new T.Group(),mat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
     const right=wing.mesh(root,false,mat),left=right.clone()
+    root.name='Gull-'+i;right.name='RightWing';left.name='LeftWing'
     left.scale.x=-1;root.add(left)
     scene.add(root)
     return {root,left,right,i}

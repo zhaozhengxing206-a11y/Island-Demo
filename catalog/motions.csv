@@ -1,0 +1,4 @@
+﻿"动作","时长（毫秒）","曲线组","部件","源文件"
+"Chop",600,9,"ArmL / ArmR / Body / Scarf / LegL / LegR","art/Workshop.blend"
+"Run",567,11,"ArmL / ArmR / Body / Scarf / LegL / LegR","art/Workshop.blend"
+"Swim",1233,11,"ArmL / ArmR / Body / Scarf / LegL / LegR","art/Workshop.blend"

@@ -11,6 +11,8 @@ const { conditions } = table('climate')
 const { capacity, upgrade } = table('buildings')
 const models = table('models')
 const assets = []
+const clips = []
+const grove = table('grove')
 for (const [id, row] of Object.entries(models)) {
   if (!/^[a-z]+$/.test(id) || !/^assets\/[\w-]+\.glb$/.test(row.file)) throw Error('config/models.json · ' + id)
   const file = 'public/' + row.file
@@ -22,6 +24,22 @@ for (const [id, row] of Object.entries(models)) {
     throw Error(file + ' 含外部引用，请将资源嵌入 GLB 再打包')
   for (const name of row.requiredNodes) {
     if (gltf.nodes.filter(n => n.name === name).length !== 1) throw Error(file + ' 缺少节点或名字重复 ' + name)
+  }
+  if(id==='traveler')for(const name of ['Chop','Run','Swim']){
+    const clip=gltf.animations?.find(c=>c.name===name)
+    if(!clip?.channels?.length)throw Error('角色缺少动作 '+name)
+    const duration=Math.max(...clip.samplers.map(s=>gltf.accessors[s.input].max[0]))
+    const joints=[...new Set(clip.channels.map(c=>gltf.nodes[c.target.node].name))]
+    if(!(duration>0)||!['Body','LegL','LegR','ArmL','ArmR','Scarf'].every(j=>joints.includes(j)))
+      throw Error(name+' 的转轴或时长无效')
+    clips.push([name,Math.round(duration*1000),clip.channels.length,joints.join(' / '),row.source])
+  }
+  if(id==='grove'){
+    if(Object.keys(grove).length!==10||row.requiredNodes.length!==10)throw Error('苗圃预期包含十种树木')
+    for(const name of Object.keys(grove)){
+      const mesh=gltf.meshes[gltf.nodes.find(n=>n.name===name)?.mesh]
+      if(!mesh||mesh.primitives.some(p=>p.attributes.COLOR_0==null))throw Error('热带树缺少顶点色 '+name)
+    }
   }
   assets.push([id,row.title,row.source,row.collection,file,bytes.length,gltf.nodes.length,gltf.meshes.length,
     gltf.materials?.length ?? 0,row.requiredNodes.join(' / ')])
@@ -40,6 +58,9 @@ function csv(file, header, rows) {
 }
 const qty = price => items.map(k => price[k] ?? 0)
 const materials = items.map(k => names[k])
+csv('motions',['动作','时长（毫秒）','曲线组','部件','源文件'],clips)
+csv('grove',['网格','名称','数量','采集存档键','源文件'],Object.entries(grove).map(([name,row])=>
+  [name,row.name,row.sites.length,resources.filter(r=>r.tree===name).map(r=>r.key).join(' / '),models.grove.source]))
 csv('models',['模型 ID','名称','源文件','导出集合','游戏文件','字节','节点数','网格数','材质数','必需节点'],assets)
 csv('resource-sites',['序号','存档键','类型','操作文字','区域','X','Z','缩放','工具','采集次数','再生（游戏小时）',...materials],
   resources.map((r,i)=>[i+1,r.key,r.kind,r.label,districts[r.zone].name,r.x,r.z,r.s,

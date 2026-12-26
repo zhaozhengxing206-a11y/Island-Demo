@@ -68,9 +68,9 @@ function blender() {
 }
 
 const [type, ...options] = process.argv.slice(2)
-if (!['open', 'make', 'export', 'render'].includes(type) ||
+if (!['open', 'make', 'export', 'render', 'grove', 'nursery', 'trees','motion'].includes(type) ||
     options.some(option => type !== 'make' || option !== '--replace')) {
-  console.error('用法  node art/blender.mjs open | export | render | make [--replace]')
+  console.error('用法  node art/blender.mjs open | grove | trees | nursery | export | render | make [--replace]')
   process.exit(1)
 }
 if (type === 'make' && existsSync(src) && !options.includes('--replace')) {
@@ -82,10 +82,13 @@ if (type !== 'make' && !existsSync(src)) {
   process.exit(1)
 }
 mkdirSync(scratch, { recursive: true })
-const args = type === 'open' ? [src] :
-  ['-b', '--factory-startup', '--disable-autoexec', ...(type === 'make' ? [] : [src]),
-   '--python-exit-code', '1', '--python', join(root, 'art', 'pipeline.py'), '--', type]
 const exe = blender()
+function runJob(job) {
+const nursery = ['nursery','trees','grove'].includes(job)
+const source = nursery ? join(root,'art','Grove.blend') : src
+const args = ['open','grove'].includes(job) ? [source] :
+  ['-b', '--factory-startup', '--disable-autoexec', ...(['make','nursery'].includes(job) ? [] : [source]),
+   '--python-exit-code', '1', '--python', join(root, 'art', nursery ? 'grove.py' : 'pipeline.py'), '--', job]
 const run = spawnSync(exe, args, {
   cwd: root, stdio: 'inherit',
   env: { ...env, TEMP: scratch, TMP: scratch, TMPDIR: scratch, PYTHONDONTWRITEBYTECODE: '1' }
@@ -94,4 +97,7 @@ if (run.error) {
   console.error('无法启动 Blender，请将 BLENDER_EXE 设为可执行文件的完整路径。')
   console.error(exe, run.error.message)
 }
-process.exit(run.status ?? 1)
+if(run.status !== 0) process.exit(run.status ?? 1)
+}
+runJob(type)
+if(type === 'export') runJob('trees')

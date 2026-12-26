@@ -14,7 +14,7 @@ function glowMap(){
   ctx.fillStyle=g;ctx.fillRect(0,0,128,128)
   return new T.CanvasTexture(c)
 }
-function makeStar(){
+export function makeStar(){
   const geo=new T.BufferGeometry(),p:number[]=[],col:number[]=[]
   const ring=Array.from({length:8},(_,i)=>{
     const s=i%2?.14:.395

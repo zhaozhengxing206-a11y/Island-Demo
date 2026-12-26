@@ -39,6 +39,19 @@ export function edge(x:number,z:number){
   return hypot(x-5,z)/radius(Math.atan2(z,x-5))
 }
 
+// A submerged ledge follows the southern strand. Keep the cliffs impassable.
+export function bay(t:number){
+  const r=radius(t),x=5+cos(t)*r
+  return smooth(sin(t)*r,38,43)*smooth(x,1,8)*(1-smooth(x,32,39))
+}
+export function travelRadius(t:number){
+  const r=radius(t)
+  return r*.965+(r*.035+11)*bay(t)
+}
+export function boundary(x:number,z:number){
+  return hypot(x-5,z)/travelRadius(Math.atan2(z,x-5))
+}
+
 const mix=(a:number,b:number,k:number)=>a+(b-a)*k
 const hill=(x:number,z:number,a:number,b:number)=>Math.exp(-((x/a)**2+(z/b)**2))
 export function ground(x:number,z:number){
@@ -55,7 +68,9 @@ export function ground(x:number,z:number){
   y=mix(13.4,y,smooth(hypot(x-9,z+46),3.4,9))
   y=mix(6.55,y,smooth(hypot(x-43,z-4),3.3,9))
   y=mix(1.03,y,smooth(hypot(x-20,z-44),4.1,7.6))
-  return mix(lawn,y,smooth(old,1,1.56))
+  const height=mix(lawn,y,smooth(old,1,1.56))
+  if(z<35)return height
+  return mix(height,-.59,bay(Math.atan2(z,x-5))*smooth(edge(x,z),.965,1))
 }
 
 function check(ok:boolean,key:string,rule:string){

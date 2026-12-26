@@ -3,6 +3,7 @@ import { V, C, sin, cos, abs, PI, hypot, min, max, tau, clamp, smooth, rng, Batc
 
 import {start,tower,stars,edge,oldEdge,ground,landmarks,radius,trails,trailDistance,zoneAt} from './terrain'
 import {resources} from './resources'
+import {bay,travelRadius} from './terrain'
 import {animateLandmark,makeLandmark} from '../visuals/landmarks'
 export {start,tower,stars,edge,ground}
 const rand=rng(172)
@@ -126,7 +127,7 @@ export function createIsland(scene:T.Scene){
         stone.rock(x,y-.56,z,1,.54,1.15,z< -33?0x9a927f:0x76ad44,0,t)
       }
       if(!sand&&i%3===0)stone.rock(x+cos(t)*1.68,0,z+sin(t)*1.68,range(1,2.6),range(.24,2.3),1.8,0x706b65,0,t,rand())
-      if(sand&&rand()<.15){
+      if(sand&&rand()<.15&&bay(t)<.06){
         const shoal=range(.6,4.7)
         for(let j=0;j<3;j++){
           const size=range(.3,1.1)
@@ -134,6 +135,20 @@ export function createIsland(scene:T.Scene){
             size,size*.57,size*.84,0xcdaf88,0,t,rand())
         }
       }
+    }
+  }
+  // Add submerged triangles to the same surface used by both physics engines.
+  for(let i=0;i<nt;i++){
+    const t=tau*i/nt,dist=Math.max(rim[i]+.1,travelRadius(t)+1.25)
+    const x=5+cos(t)*dist,z=sin(t)*dist
+    pts.push(x,ground(x,z),z);uv.push((x+44)/128,1-(z+65)/128)
+    colors.push(.7,.85,.9)
+    const a=nr*nt+i,b=nr*nt+(i+1)%nt
+    if(bay(t)>0||bay(t+tau/nt)>0)index.push(a,b,a+nt,b,b+nt,a+nt)
+    if(i%3===0&&bay(t)>.32){
+      const u=5+cos(t)*(dist-1.1),v=sin(t)*(dist-1.1)
+      wood.rock(u,.05,v,.195,.18,.195,0xff6534)
+      wood.rock(u,.13,v,.16,.08,.16,0xfff6cf)
     }
   }
   const geo=new T.BufferGeometry()

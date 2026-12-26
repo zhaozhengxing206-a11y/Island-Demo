@@ -143,6 +143,7 @@ function mill(b:Parts,root:T.Group){
   mesh.position.set(0,6.544,2.663)
   mesh.rotation.z=.663
   rotor.set(root,{mesh,last:NaN})
+  mesh.name='Rotor'
 }
 
 

@@ -91,6 +91,8 @@ function hoist(b:Timber,scene:T.Scene){
   gate.line([0,1.55,.21],[0,1.55,.26],.146,iron,1,12)
   gate.box(0,1.392,.24,.121,.246,.035,iron)
   const helm=wheel.mesh(scene),grate=gate.mesh(scene),cables=lines.mesh(scene)
+  helm.name='Wheel'
+  grate.name='Portcullis'
   cables.position.set(0,4.556,-3.225)
   helm.position.set(3.2,1.33,-.76)
   grate.position.z=-3.61
@@ -416,6 +418,7 @@ function tide(scene:T.Scene){
       gl_FragColor=vec4(c*mix(vec3(1.),vec3(.15,.37,.56),night),1.);
     }`})
   const sea=new T.Mesh(new T.PlaneGeometry(190,190),material)
+  sea.name='HoldWater'
   sea.rotation.x=-PI/2
   scene.add(sea)
   const shoal=new Batch()

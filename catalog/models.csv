@@ -1,3 +1,4 @@
 ﻿"模型 ID","名称","源文件","导出集合","游戏文件","字节","节点数","网格数","材质数","必需节点"
 "beacon","灯塔和看守小屋","art/Workshop.blend","Beacon","public/assets/beacon.glb",1005412,30,30,30,""
-"traveler","岛屿旅行者","art/Workshop.blend","Scout","public/assets/traveler.glb",546124,13,6,1,"Traveler / Body / ArmL / ArmR / LegL / LegR / Scarf"
+"grove","风栖岛热带苗圃","art/Grove.blend","Nursery","public/assets/grove.glb",2052920,10,10,1,"Coconut / FanPalm / Banana / Ravenala / RainTree / Banyan / Kapok / FlameTree / Mangrove / Pandanus"
+"traveler","岛屿旅行者","art/Workshop.blend","Scout","public/assets/traveler.glb",564592,13,6,1,"Traveler / Body / ArmL / ArmR / LegL / LegR / Scarf"

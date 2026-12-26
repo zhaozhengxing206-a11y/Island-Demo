@@ -261,6 +261,9 @@ function drive(scene:T.Scene,b:Joinery,blocks:Block[]){
     rotor.rod([.775*sin(a),1.229,.775*cos(a)],[.775*sin(a),1.481,.775*cos(a)],.077,cut)
   }
   const stone=rotor.mesh(scene)
+  wheel.name='Drive'
+  pinion.name='Pinion'
+  stone.name='Millstone'
   stone.position.set(-1.585,0,zStone)
   // Front workstand with a scarlet lever. The handle moves across the brass scale.
   for(const s of sides)b.box(.74+s*.372,.38,-.337,.148,.76,.883,bark)

@@ -1,6 +1,13 @@
 * text=auto eol=lf
 *.cmd text eol=crlf
 *.glb binary
+*.isle binary
+*.ttf binary
+*.ico binary
+*.asset text=auto eol=lf
+*.meta text eol=lf
+*.unity text eol=lf
+*.cs text eol=lf
 *.blend binary
 *.csv text eol=crlf
 *.png binary

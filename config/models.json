@@ -6,6 +6,13 @@
     "file": "assets/beacon.glb",
     "requiredNodes": []
   },
+  "grove": {
+    "title": "风栖岛热带苗圃",
+    "source": "art/Grove.blend",
+    "collection": "Nursery",
+    "file": "assets/grove.glb",
+    "requiredNodes": ["Coconut","FanPalm","Banana","Ravenala","RainTree","Banyan","Kapok","FlameTree","Mangrove","Pandanus"]
+  },
   "traveler": {
     "title": "岛屿旅行者",
     "source": "art/Workshop.blend",

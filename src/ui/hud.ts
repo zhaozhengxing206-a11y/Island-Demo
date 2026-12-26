@@ -1,4 +1,7 @@
 import {icon} from './icons'
+import {pack,type Drop} from '../game/pack'
+import {grid,bindGrid,instructions} from './pack'
+import './pack.css'
 import {chartIcon} from './chartIcons'
 import {atlas,customPin,pinFor,report,skyMark,roomGuide,type Pin} from './journal'
 import type {Room} from '../rooms/room'
@@ -42,6 +45,7 @@ export class HUD{
   station?:Station
   room?:Room
   dispatch:(op:string)=>void=()=>{}
+  shift:(move:Drop)=>void=()=>{}
   private lastGoal=''
   private lastStats=''
   private fix={x:0,y:0,z:0,yaw:0}
@@ -52,6 +56,7 @@ export class HUD{
     el('atlas').innerHTML=chartIcon('map',29)
     const {x,z,yaw}=store.data
     this.fix={x,y:0,z,yaw}
+    bindGrid(panel,move=>this.shift(move))
     panel.addEventListener('click',e=>{
       const chart=(e.target as Element).closest('#chart')
       if(!chart)return
@@ -196,9 +201,7 @@ export class HUD{
     else if(menu==='weather')body=report(this.store)
     else if(menu==='bag'){
       const k=this.selected
-      const tiles=items.map(i=>button(`${icon(i,54)}<span>${names[i]}</span><b>${b[i]}</b>`,'select-'+i,'tile '+(k===i?'picked ':'')+(b[i]?'':'empty'))).join('')
-      body=`<div class="subline">随身物资 <b>${count(b)} / ${CAP}</b></div>
-        <div class="inventory">${tiles}</div>
+      body=`${grid(pack(s),k)}${instructions()}
         <div class="detail"><div><strong>${names[k]} × ${b[k]}</strong><p>${desc[k]}</p></div>
         <aside>${k==='berry'||k==='meal'?button('食用',k,'primary',b[k]===0):site?'':button('查看建造','hammer','primary')}
         ${button('丢弃 1 件','discard','text',!b[k])}</aside></div>
@@ -220,12 +223,7 @@ export class HUD{
       }
       body=`<div class="station-item">${icon(k,82)}<div><p>${fixed?station.description:plans[k].description}</p><div>${actions[k]}</div></div></div>`
       if(k==='chest'){
-        const row=(take:boolean)=>{
-          const bag=take?station.storage:b
-          return `<div class="subline">${take?'储物箱 · 点击取出一件':'背包 · 点击存入一件'} <b>${count(bag)} / ${take?(fixed?PANTRY:CHEST):CAP}</b></div><div class="inventory compact">`+
-          items.map(i=>button(icon(i,34)+`${names[i]} × ${bag[i]}`,(take?'take-':'give-')+i,'tile',!bag[i])).join('')+'</div>'
-        }
-        body+=row(false)+row(true)
+        body=grid(pack(s),undefined,true)+instructions(true)+grid(pack(s,station),undefined,true)
       }
       body+=fixed?`<footer>${button('查看平面图','map','text')}${button('返回灯塔','close','primary')}</footer>`
         :`<footer>${button(count(station.storage)?'清空后可拆除':'拆除建筑','demolish','text',!!count(station.storage))}${button('移动建筑','move','relocate')}${button('返回海岛','close','primary')}</footer>`
@@ -242,10 +240,12 @@ export class HUD{
       <dt>隐藏界面 / 暂停</dt><dd>H / Esc</dd></dl>
       <p>按 M 查看各地特产，点击地图可导航。按 T 查看预报或改变时间流速。雨天野莓生长更快，靠近帐篷可避雨。</p>
       <p>灯塔是你的家。走到塔门前按 E 进屋，一楼有储物箱、床和炉灶，右侧楼梯通向工作台。</p>
+      <p>在落帆湾向南走入橘色浮标内的海面即可游泳。按住 Shift 加速游回沙滩。</p>
       <p>采集后靠近原地可查看刷新倒计时。建筑占用的资源点会等到空出来再生长。靠近自建建筑按 E 可移动或拆除，搬箱子时物资随箱带走。</p>
       <p>靠近风车门、矿井升降架或沉船破口按 E 进入。室内按 M 查看平面图，阅读手记、启动机关、搜寻补给。按 R 回到入口外。</p>
       <p>岛上有 ${stars.length} 颗星芒，拾取可恢复体力与生命。天黑后在室外远离火源会受冻，饥饿时会失去生命。帐篷可以过夜，营火可以烤野莓和取暖。</p>
       <small>${this.store.writable?'自动保存在当前浏览器 · 第 '+this.store.day+' 天':'存档不可用，本次进度可能无法保留'}</small></div>
+      <div class="cargo-tools"><span>与 Windows 版交换进度</span>${button('导出存档','export')}${button('导入存档','import')}</div>
       <footer>${button('重新开始','reset','text')}${button('继续探索','close','primary')}</footer>`
     }else if(menu==='reset'||menu==='demolish'){
       body=`<p class="ask">${menu==='reset'?'清除此浏览器的当前存档，从第一天重新开始？背包和营地将被清空。':'拆除后全部材料将退回背包。确定拆除吗？'}</p>

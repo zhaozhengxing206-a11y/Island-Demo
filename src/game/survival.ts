@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {IslandAudio} from '../core/audio'
+import {drop,pack} from './pack'
 import {Climate,conditions} from '../world/climate'
 import {stars} from '../world/terrain'
 import {clamp,smooth} from '../core/geometry'
@@ -23,7 +24,6 @@ export class Survival{
   changeView=(_yaw:number)=>{}
   private readonly gear={axe:toolArt('axe'),pick:toolArt('pick'),hammer:toolArt('hammer')}
   private readonly hand:T.Object3D
-  private readonly torso:T.Object3D
   private swing=0
   private strikeAt?:Node
   private delay=0
@@ -44,7 +44,6 @@ export class Survival{
     this.trip=new Expedition(scene,player,physics,this.s)
     if(this.s.inside)this.changeRoom(this.s.inside)
     this.hand=player.getObjectByName('ArmR')!
-    this.torso=player.getObjectByName('Body')!
     for(const g of Object.values(this.gear)){
       this.hand.add(g)
       g.position.set(.06,-.34,-.03)
@@ -52,6 +51,19 @@ export class Survival{
       g.scale.setScalar(1.17)
     }
     this.hud.dispatch=op=>this.action(op)
+    this.hud.shift=d=>{
+      if(!panel.open)return
+      const bags=[pack(this.s)]
+      const box=this.hud.station
+      if(this.hud.menu==='station'&&box?.kind==='chest')bags.push(pack(this.s,box))
+      const a=bags.find(c=>c.id===d.src),b=bags.find(c=>c.id===d.dst)
+      if(!a||!b)return
+      const item=a.slots[d.from]?.item
+      const warning=drop(a,b,d.from,d.to,d.half)
+      if(warning)return this.feedback(warning)
+      if(item)this.hud.selected=item
+      this.start();this.hud.refresh();this.persist()
+    }
     el('prompt').onpointerdown=e=>{
       e.preventDefault();el('prompt').setPointerCapture(e.pointerId);this.interact()
     }
@@ -112,6 +124,8 @@ export class Survival{
     this.persist()
   }
   get busy(){return this.swing>0}
+  get stroke(){return 1-this.swing/.58}
+  get swimming(){return !this.indoors&&this.player.position.y<-.24}
   // Close the last step of the swing through the same collision motor as walking.
   approach(v:T.Vector3,dt:number){
     const n=this.strikeAt
@@ -176,10 +190,23 @@ export class Survival{
   }
   action(op:string){
     const s=this.s,bag=s.bag,b=this.hud.station,m=this.hud.menu
+    if(this.swimming&&(op==='hammer'||op.startsWith('plan-')))return this.feedback('游到岸上再建造')
     if(panel.open&&m==='recover'&&op!=='recover'&&op!=='recover-home')return
     if(op==='close'){this.close();return}
     if(op==='back'){this.open(m==='reset'?'help':'station');return}
     if(op==='help'){this.open('help');return}
+    if(op==='export'&&m==='help'){this.persist();this.store.exchange();return}
+    if(op==='import'&&m==='help'){
+      const picker=document.createElement('input')
+      picker.type='file';picker.accept='.json,application/json'
+      picker.onchange=async()=>{
+        const file=picker.files?.[0]
+        if(!file)return
+        try{await this.store.replace(file)}
+        catch{this.feedback('存档不兼容或空间不足 · 已保留原进度')}
+      }
+      picker.click();return
+    }
     if(s.inside){
       if(op==='leave'){
         if(panel.open)this.close()
@@ -236,6 +263,12 @@ export class Survival{
       this.eat(op)
     }else if(op.startsWith('select-')){
       this.hud.selected=op.slice(7) as Item
+      this.hud.refresh()
+    }else if(op==='tidy'&&panel.open){
+      if(s.pockets){
+        delete s.pockets.bag
+        if(m==='station'&&b?.kind==='chest')delete s.pockets['id' in b?'box'+b.id:'home']
+      }
       this.hud.refresh()
     }else if(op==='discard'){
       const k=this.hud.selected
@@ -308,6 +341,7 @@ export class Survival{
         const p=plans[b.kind]
         if(count(b.storage))return this.feedback('请先清空储物箱')
         if(count(bag)+amount(p.cost)>CAP)return this.feedback('背包空间不足，请先腾出位置')
+        if(s.pockets)delete s.pockets['box'+b.id]
         this.island.remove(b);transfer(bag,p.cost,1);this.close()
         notice('已拆除'+p.name+'，材料全部返还')
       }
@@ -325,7 +359,7 @@ export class Survival{
     return id
   }
   interact(){
-    if(this.flying||panel.open||this.swing>0)return
+    if(this.flying||panel.open||this.swing>0||this.swimming)return
     this.start()
     if(this.placing){this.action('place');return}
     if(this.s.inside){this.explore(this.s.inside);return}
@@ -394,6 +428,7 @@ export class Survival{
   }
   tick(dt:number,time:number){
     const s=this.s,p=this.player.position,w=this.island
+    if(this.swimming&&this.placing)this.cancel()
     if(!this.indoors)w.tick(p,dt,time,this.dusk)
     this.cycle(dt)
     if(s.hp<=0){
@@ -402,12 +437,12 @@ export class Survival{
       return
     }
     const condition=s.food<=0?'饥饿 · 生命流失':this.atStove?(s.hp<100&&s.food>15?'炉灶旁 · 生命恢复':'炉灶旁 · 温暖'):this.indoors?'室内 · 避风御寒':w.warm?(s.hp<100&&s.food>15?'取暖 · 生命恢复':'营火旁 · 温暖'):this.store.night?'受冻 · 寻找营火':''
-    const status=condition||(this.climate.air.rain>.1?(w.sheltered?'帐篷旁 · 避雨':'淋雨 · 奔跑更费力'):'')
+    const status=condition||(this.swimming?'落帆湾 · 浮标内游泳':this.climate.air.rain>.1?(w.sheltered?'帐篷旁 · 避雨':'淋雨 · 奔跑更费力'):'')
     if(el('condition').textContent!==status)el('condition').textContent=status
     const remaining=this.indoors||this.placing||this.flying?'':w.renewal(p,this.store.pace)
     if(el('renewal').textContent!==remaining)el('renewal').textContent=remaining
     this.hud.location(p,this.yaw)
-    if(this.flying||this.placing){
+    if(this.flying||this.placing||this.swimming){
       w.target=undefined;this.hud.tooltip('')
       if(w.preview){
         w.locate(p,this.yaw)
@@ -423,17 +458,13 @@ export class Survival{
       else this.hud.tooltip('使用'+plans[target.kind].name)
     }
     const g=this.placing?'hammer':s.tool
-    for(const [k,node] of Object.entries(this.gear))node.visible=!this.indoors&&k===g&&(!this.strikeAt||!!this.strikeAt.tool)
+    for(const [k,node] of Object.entries(this.gear))node.visible=!this.indoors&&!this.swimming&&k===g&&(!this.strikeAt||!!this.strikeAt.tool)
     const grip=this.gear[g]
     grip.rotation.x=-1.29
     if(this.swing>0){
       this.swing=Math.max(0,this.swing-dt)
       const u=1-this.swing/.58
-      const lift=1.97*smooth(u,0,.32)-1.39*smooth(u,.32,.57)
       const blend=1-smooth(u,.68,1)
-      this.hand.rotation.x=lift*blend
-      this.hand.rotation.z=.16+.14*blend
-      this.torso.rotation.x-=.22*blend*smooth(u,.27,.6)
       grip.rotation.x=(-1.29-.52*smooth(u,.31,.55)) * blend-1.29*(1-blend)
       if(this.strikeAt&&u>=.54){this.impact(this.strikeAt);this.strikeAt=undefined}
       if(!this.swing&&this.held)this.interact()

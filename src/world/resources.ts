@@ -1,11 +1,12 @@
 import siteTable from '../../config/resource-sites.json'
 import resourceTable from '../../config/resources.json'
+import nursery from '../../config/grove.json'
 import {edge,zoneAt,zones,type Zone} from './terrain'
 import {checkFields,checkPrice,checkText,type Price,type Tool} from '../game/store'
 
 const kinds=['oak','pine','ore','stone','berry','pebble','log'] as const
 export type Site=typeof kinds[number]
-export type Resource={kind:Site,key:string,x:number,z:number,s:number,r:number,height:number,zone:Zone,
+export type Resource={kind:Site,key:string,x:number,z:number,s:number,r:number,height:number,zone:Zone,tree?:string,
   hits:number,tool?:Tool,reward:Price,label:string,regrow:number}
 
 type Harvest={label:string,hits:number,regrowHours:number,reward:Price}
@@ -45,6 +46,13 @@ for(const kind of kinds){
 // each model, so load in authored order rather than sorting by region.
 const sites='config/resource-sites.json'
 const occupied=new Set<string>()
+const species=new Map<string,{tree:string,name:string}>()
+for(const [tree,row] of Object.entries(nursery))for(const [x,z] of row.sites){
+  const key=x+'_'+z
+  if(species.has(key)||!siteTable.some(r=>r.x===x&&r.z===z&&['pine','oak'].includes(r.kind)))
+    throw Error('config/grove.json · 树种点位无效或重复 '+key)
+  species.set(key,{tree,name:row.name})
+}
 if(!Array.isArray(siteTable)||!siteTable.length)throw Error(sites+' 需要至少一个点位')
 export const resources:readonly Resource[]=siteTable.map((row,index)=>{
   const path=sites+' 第 '+(index+1)+' 个点位'
@@ -59,6 +67,7 @@ export const resources:readonly Resource[]=siteTable.map((row,index)=>{
   const r=base.radius*s,height=base.height*s
   if(!validSize(s)||!validSize(r)||!validSize(height))throw Error(path+' 的 scale 无效')
   const {label,hits,regrowHours,reward}={...base,...base.zones?.[zone]}
-  return {x,z,kind,key:kind+'_'+coords,zone,s,label,reward:{...reward},
+  const plant=species.get(coords)
+  return {x,z,kind,key:kind+'_'+coords,zone,s,tree:plant?.tree,label:plant?'砍伐'+plant.name:label,reward:{...reward},
     regrow:regrowHours*60,hits,tool:base.tool??undefined,height,r}
 })

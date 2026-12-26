@@ -13,6 +13,7 @@ import {Survival} from './game/survival'
 import {loadPhysics,Physics} from './core/physics'
 import {effects} from './visuals/effects'
 import models from '../config/models.json'
+import {loadNursery} from './visuals/nursery'
 
 async function main(){
   const canvas=el('game') as HTMLCanvasElement
@@ -48,13 +49,14 @@ async function main(){
       ? await loader.parseAsync(Uint8Array.from(atob(embedded),c=>c.charCodeAt(0)).buffer,'')
       : await loader.loadAsync(import.meta.env.BASE_URL+models[key].file)
     gltf.scene.traverse(o=>{if(o instanceof T.Mesh)o.castShadow=o.receiveShadow=true})
-    scene.add(gltf.scene)
-    return gltf.scene
+    if(key!=='grove')scene.add(gltf.scene)
+    return gltf
   }
-  const assets=Promise.all([model('beacon'),model('traveler'),loadPhysics()])
+  const assets=Promise.all([model('beacon'),model('traveler'),model('grove'),loadPhysics()])
   const coast=makeOcean(scene)
   const land=createIsland(scene)
-  const [beacon,scout]=await assets
+  const [{scene:beacon},{scene:scout,animations},grove]=await assets
+  loadNursery(grove.scene)
   beacon.position.set(tower[0],ground(...tower),tower[1])
   const lamp=new T.PointLight(0xffac43,0,10,1.65)
   lamp.position.copy(beacon.position).add(new T.Vector3(0,10.25,1.24))
@@ -90,7 +92,7 @@ async function main(){
   }
   for(const root of [beacon,...land.scenery])fade(root)
   const game=new Survival(scene,scout,physics,fade)
-  const control=controls(camera,scout,beacon,game)
+  const control=controls(camera,scout,beacon,game,animations)
   const pickups=effects(scene,game.s.stars,n=>game.reward(n))
   const eveningColor=C(0xf79554),mist=C(0xe49c92),sky=C(0xb0bafd),bounce=C(0xf0abab)
   let before=performance.now(),t=0,night=game.night

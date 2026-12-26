@@ -2,6 +2,7 @@
 import bpy
 import json
 import struct
+import shutil
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -87,6 +88,8 @@ def generate():
             space.overlay.show_overlays = False
             space.shading.color_type = 'MATERIAL'
             space.shading.type = 'MATERIAL'
+    import motion
+    motion.author()
     clear_browser_paths()
     bpy.context.preferences.filepaths.save_version = 0
     status = bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / 'art' / 'Workshop.blend'))
@@ -104,6 +107,9 @@ def check_model(path, label):
     if not model.get('meshes'):
         raise RuntimeError(f'No visible meshes exported from {label}')
     if label == 'Scout':
+        clips = {a['name'] for a in model.get('animations', [])}
+        if not {'Run','Chop','Swim'} <= clips:
+            raise RuntimeError('Missing character animation clips: '+str(clips))
         missing = pivots.difference(n.get('name') for n in model.get('nodes', []))
         if missing:
             raise RuntimeError('Missing Scout pivots: ' + ', '.join(sorted(missing)))
@@ -131,7 +137,8 @@ def export():
             try:
                 status = bpy.ops.export_scene.gltf(
                     filepath=str(path), export_format='GLB', use_selection=True,
-                    export_yup=True, export_animations=False, export_apply=True,
+                    export_yup=True, export_animations=label=='Scout', export_apply=True,
+                    export_animation_mode='NLA_TRACKS', export_force_sampling=True,
                     export_cameras=False, export_lights=False)
             finally:
                 if traveler is not None:
@@ -141,14 +148,30 @@ def export():
             check_model(path, label)
         assets.mkdir(parents=True, exist_ok=True)
         for _, filename in targets:
-            path = (Path(temp) / filename).replace(assets / filename)
+            # A Windows private temp directory has a restrictive ACL. Copy out
+            # before the atomic rename so the game and other tools can read it.
+            staging = scratch / ('ready-' + filename)
+            shutil.copyfile(Path(temp) / filename, staging)
+            path = staging.replace(assets / filename)
             print(filename, path.stat().st_size, 'bytes')
 
 
 mode = sys.argv[-1]
 if mode == 'make':
     generate()
-if mode in ('make','export'):
+if mode == 'motion':
+    # Only upgrade pre-animation projects. Stage the revision before replacing the studio.
+    import motion
+    original=ROOT/'art'/'Workshop.blend'
+    motion.author()
+    clear_browser_paths()
+    bpy.context.preferences.filepaths.save_version=0
+    staged=scratch/'Workshop-motion.blend'
+    bpy.ops.wm.save_as_mainfile(filepath=str(staged))
+    export()
+    shutil.copy2(original,scratch/'Workshop-before-motion.blend')
+    staged.replace(original)
+elif mode in ('make','export'):
     export()
 elif mode == 'render':
     scene.render.image_settings.file_format = 'PNG'

@@ -8,6 +8,7 @@ import {dropArt,forageArt,stumpArt} from '../visuals/forageArt'
 import {animateCamp,campArt} from '../visuals/campArt'
 import {plans,type Building,type Data,type Kind} from './store'
 import {covers,type Physics,type Chunk,type Solid} from '../core/physics'
+import {treeModel} from '../visuals/nursery'
 
 export type Node=Resource & {alive:T.Group,stump:T.Group,collider?:Solid,flash:number,fall:number,bloom:number,axis:T.Vector3}
 type Home={object:T.Group,collider:Solid,b:Building}
@@ -86,7 +87,7 @@ export class Wilderness{
     const {x,z,s,kind,key}=resource
     const seed=1717+this.nodes.length*31
     const pickup=kind==='log'||kind==='pebble'
-    const alive=kind==='stone'||pickup?beachArt(kind,s,seed):forageArt(kind,s,seed)
+    const alive=resource.tree?treeModel(resource.tree,s,seed):kind==='stone'||pickup?beachArt(kind,s,seed):forageArt(kind,s,seed)
     const stump=pickup?new T.Group():stumpArt(kind==='stone'?'ore':kind,s)
     alive.position.set(x,ground(x,z)-.028,z)
     stump.position.copy(alive.position)

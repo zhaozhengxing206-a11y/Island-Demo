@@ -80,6 +80,7 @@ function flames(root:T.Group){
   }
   const mesh=fx.mesh(root,false,new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}))
   mesh.userData.campFX=true
+  mesh.name='Bonfire'
   mesh.geometry.boundingSphere=new T.Sphere(new V(0,1,0),1.34)
   const pos=mesh.geometry.getAttribute('position') as T.BufferAttribute
   pos.setUsage(T.DynamicDrawUsage)

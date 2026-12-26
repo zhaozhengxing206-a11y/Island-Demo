@@ -2,7 +2,7 @@ import config from '../../config/buildings.json'
 import {clamp} from '../core/geometry'
 import {initialDiscoveries,roomIds,allRooms} from '../world/discovery'
 import type {RoomId} from '../rooms/room'
-import {edge,start,stars} from '../world/terrain'
+import {boundary,edge,start,stars} from '../world/terrain'
 import {clock,DAY,dayOf,MINUTES_PER_SECOND,nightAt,speeds,type Pace} from '../world/climate'
 
 export const items=['wood','stone','ore','berry','meal'] as const
@@ -99,6 +99,7 @@ export interface Building {
 }
 export interface Data{
   version:1
+  pockets?:Record<string,import('./pack').Slots>
   bag:Bag
   homeStorage:Bag
   tool:Tool
@@ -134,12 +135,30 @@ function valid(s:Data){
     [s.x,s.z,s.yaw,s.hp,s.energy,s.food,s.minute,s.quest,s.built].every(Number.isFinite) &&
     Number.isInteger(s.quest)&&s.quest>=0&&s.quest<=4&&typeof s.upgraded==='boolean'&&
     [s.hp,s.food,s.energy].every(v=>v>=0&&v<=100)&&
-    Number.isSafeInteger(s.built)&&s.built>=0&&s.minute>=0&&s.minute<1e9&&edge(s.x,s.z)<=1.001&&
+    Number.isSafeInteger(s.built)&&s.built>=0&&s.minute>=0&&s.minute<1e9&&(edge(s.x,s.z)<=1.001||boundary(s.x,s.z)<=1.001)&&
     Array.isArray(s.stars)&&new Set(s.stars).size===s.stars.length&&s.stars.every(i=>Number.isInteger(i)&&i>=0&&i<stars.length)&&
-    Array.isArray(s.camp)&&s.camp.length<=CAMP_LIMIT&&s.camp.every(b=>kinds.includes(b.kind)&&
+    Array.isArray(s.camp)&&s.camp.length<=CAMP_LIMIT&&new Set(s.camp.map(b=>b.id)).size===s.camp.length&&s.camp.every(b=>kinds.includes(b.kind)&&
       validBag(b.storage,CHEST)&&Number.isInteger(b.id)&&b.id>0&&b.id<=s.built&&
       [b.x,b.z,b.yaw].every(Number.isFinite)&&edge(b.x,b.z)<1)&&
     [s.depleted,s.damage].every(d=>d&&typeof d==='object'&&!Array.isArray(d)&&Object.values(d).every(n=>Number.isFinite(n)&&n>=0))
+}
+export function readJourney(raw:string){
+  const data:Data=JSON.parse(raw)
+  if(!valid(data))throw Error('Unsupported save')
+  if(data.discoveries===undefined)data.discoveries=initialDiscoveries()
+  if(data.homeStorage===undefined)data.homeStorage=empty()
+  if(!validBag(data.homeStorage,PANTRY))throw Error('Invalid pantry')
+  if(data.inside==null)delete data.inside
+  if(data.inside!==undefined&&!allRooms.includes(data.inside))throw Error('Unknown room')
+  for(const id of roomIds){
+    const p=data.discoveries[id]
+    if(!p||[p.read,p.active,p.opened].some(v=>typeof v!=='boolean')||p.opened&&!p.active)
+      throw Error('Invalid discovery')
+  }
+  if(!Number.isSafeInteger(data.climateSeed))data.climateSeed=517
+  if(data.basePace!==.5)delete data.basePace
+  if(!data.pockets||typeof data.pockets!=='object'||Array.isArray(data.pockets))data.pockets={}
+  return data
 }
 export class Store{
   data=fresh()
@@ -149,20 +168,7 @@ export class Store{
     try{
       const raw=localStorage.getItem(key)
       if(raw){
-        const data:Data=JSON.parse(raw)
-        if(!valid(data)) throw Error('Unsupported save')
-        if(data.discoveries===undefined)data.discoveries=initialDiscoveries()
-        if(data.homeStorage===undefined)data.homeStorage=empty()
-        if(!validBag(data.homeStorage,PANTRY))throw Error('Invalid pantry')
-        if(data.inside!==undefined&&!allRooms.includes(data.inside))throw Error('Unknown room')
-        for(const id of roomIds){
-          const p=data.discoveries[id]
-          if(!p||[p.read,p.active,p.opened].some(v=>typeof v!=='boolean')||p.opened&&!p.active)
-            throw Error('Invalid discovery')
-        }
-        // Use a fixed forecast for legacy saves until the next automatic save.
-        if(!Number.isSafeInteger(data.climateSeed))data.climateSeed=517
-        if(data.basePace!==.5)delete data.basePace
+        const data=readJourney(raw)
         this.pace=data.basePace??1
         this.data=data;this.loaded=true
       }
@@ -172,6 +178,22 @@ export class Store{
     if(!this.writable)return
     try{localStorage.setItem(key,JSON.stringify(this.data))}
     catch{this.writable=false}
+  }
+  exchange(){
+    const blob=new Blob([JSON.stringify(this.data)],{type:'application/json'})
+    const link=document.createElement('a')
+    link.href=URL.createObjectURL(blob);link.download='Windrest.json';link.click()
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+  }
+  async replace(file:File){
+    if(file.size>4*1024*1024)throw Error('File too large')
+    const data=readJourney(await file.text())
+    if(!window.confirm('导入第 '+dayOf(data.minute)+' 天的存档？\n将替换本机进度，并保留一次导入前的备份。'))return
+    const original=localStorage.getItem(key)
+    if(original)localStorage.setItem(key+'.backup',original)
+    localStorage.setItem(key,JSON.stringify(data))
+    this.writable=false // pagehide must not overwrite imported progress
+    location.reload()
   }
   reset(){
     try{localStorage.removeItem(key)}catch{}

@@ -11,12 +11,19 @@ function toggle(id:string,on:boolean,label:string){
   e.setAttribute('aria-label',label)
 }
 
-export function controls(camera:T.PerspectiveCamera,player:T.Object3D,beacon:T.Object3D,game:Survival){
+export function controls(camera:T.PerspectiveCamera,player:T.Object3D,beacon:T.Object3D,game:Survival,clips:T.AnimationClip[]){
   const {audio,physics}=game
   const keys=new Set<string>()
   const pos=player.position,velocity=new V(),direction=new V(),pivot=new V(),offset=new V()
   const part=(name:string)=>player.getObjectByName(name)!
   const [body,al,ar,ll,lr,tail]=['Body','ArmL','ArmR','LegL','LegR','Scarf'].map(part)
+  const mixer=new T.AnimationMixer(player)
+  const loops=Object.fromEntries(clips.map(clip=>[clip.name,mixer.clipAction(clip)]))
+  let current:T.AnimationAction|undefined
+  const ripple=new T.Mesh(new T.RingGeometry(.58,.637,44),new T.MeshBasicMaterial({
+    color:0xecffff,transparent:true,opacity:.66,side:T.DoubleSide,depthWrite:false}))
+  ripple.rotation.x=-Math.PI/2
+  player.parent!.add(ripple)
   const boom=new T.Raycaster()
   const shoulder=new V()
   const touch=new T.Vector2()
@@ -172,7 +179,7 @@ export function controls(camera:T.PerspectiveCamera,player:T.Object3D,beacon:T.O
       jump=false
     }else{
       game.running=!!(run||touch.length()>.92)&&game.canRun&&direction.lengthSq()>.01
-      direction.multiplyScalar(game.running?game.indoors?5.8:7.35:game.placing?2.45:4.1)
+      direction.multiplyScalar(game.swimming?(game.running?3.95:2.42):game.running?game.indoors?5.8:7.35:game.placing?2.45:4.1)
       if(game.busy)game.approach(velocity,dt)
       else velocity.lerp(direction,1-Math.exp(-dt*15))
       const speed=velocity.length()
@@ -180,7 +187,7 @@ export function controls(camera:T.PerspectiveCamera,player:T.Object3D,beacon:T.O
         const target=Math.atan2(-velocity.x,-velocity.z)
         player.rotation.y+=Math.atan2(sin(target-player.rotation.y),cos(target-player.rotation.y))*(1-Math.exp(-dt*16))
       }
-      const motion=physics.move(pos,velocity,dt,jump&&!game.busy&&!game.placing)
+      const motion=physics.move(pos,velocity,dt,jump&&!game.busy&&!game.placing&&!game.swimming)
       if(motion.jumped)audio.jump()
       if(motion.landed)audio.land()
       wasGrounded=physics.grounded
@@ -212,16 +219,34 @@ export function controls(camera:T.PerspectiveCamera,player:T.Object3D,beacon:T.O
         arm=desired<arm?desired:damp(arm,desired,9,dt)
         pivot.y-=max(0,1-arm/zoom)*(lookHeight-1.17)
         camera.position.copy(pivot).addScaledVector(offset,arm)
-        const floor=ground(camera.position.x,camera.position.z)+.43
+        const floor=max(.39,ground(camera.position.x,camera.position.z)+.43)
         camera.position.y=max(camera.position.y,floor)
         camera.lookAt(pivot)
       }
       phase+=dt*speed*2.65
-      if(wasGrounded&&speed>1.4&&Math.floor(phase/Math.PI)!==foot){
+      if(!game.swimming&&wasGrounded&&speed>1.4&&Math.floor(phase/Math.PI)!==foot){
         foot=Math.floor(phase/Math.PI);audio.step()
       }
     }
     const speed=flight?0:velocity.length()
+    ripple.visible=game.swimming
+    if(ripple.visible){
+      ripple.position.set(pos.x,.087,pos.z)
+      const f=time%1
+      ripple.scale.set(1+f,.92+f,1);ripple.material.opacity=.7*(1-f)
+    }
+    const next=game.busy?loops.Chop:game.swimming?loops.Swim:game.running&&wasGrounded?loops.Run:undefined
+    if(next!==current){
+      current?.stop()
+      current=next
+      current?.reset().play()
+    }
+    dusk=damp(dusk,game.dusk,3.2,dt)
+    if(current){
+      if(game.busy)current.time=game.stroke*current.getClip().duration
+      mixer.update(game.busy?0:dt*(game.swimming?(speed>.2?1:.37):1.21))
+      return
+    }
     stride=damp(stride,wasGrounded?min(1,speed*.18):0,14,dt)
     const swing=sin(phase)*.92*stride
     ll.rotation.x=wasGrounded?swing:.65
@@ -235,7 +260,6 @@ export function controls(camera:T.PerspectiveCamera,player:T.Object3D,beacon:T.O
     body.rotation.z=.035*cos(phase)*stride
     tail.rotation.y=.22*sin(time*4.5+phase*.2)
     tail.rotation.z=.115*sin(time*5.5)+.2*stride
-    dusk=damp(dusk,game.dusk,3.2,dt)
   }
   const baseBody=body.position.y,baseArm=al.position.y
   return {move,get dusk(){return dusk},get flying(){return flight},get paused(){return panel.open}}
