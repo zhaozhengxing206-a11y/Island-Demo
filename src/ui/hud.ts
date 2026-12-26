@@ -7,7 +7,7 @@ import {atlas,customPin,pinFor,report,skyMark,roomGuide,type Pin} from './journa
 import type {Room} from '../rooms/room'
 import {nextHint,places} from '../world/discovery'
 import {stars,zoneAt} from '../world/terrain'
-import {nightAt,weatherAt,skyLabel} from '../world/climate'
+import {nightAt,weatherAt,skyLabel,clock,dayOf} from '../world/climate'
 import {CAP,CHEST,PANTRY,canPay,count,desc,items,kinds,names,plans,upgrade,type Item,type Price,type Station,type Kind,type Store} from '../game/store'
 
 export const el=(id:string)=>document.getElementById(id)!
@@ -19,7 +19,7 @@ export function notice(text:string){
   clearTimeout(timer)
   timer=window.setTimeout(()=>msg.classList.remove('show'),2400)
 }
-export type Menu='map'|'weather'|'bag'|'build'|'help'|'station'|'reset'|'demolish'|'recover'|'note'
+export type Menu='map'|'weather'|'bag'|'build'|'help'|'station'|'reset'|'demolish'|'recover'|'note'|'exchange'
 const render=(id:string,markup:string)=>{
   const box=el(id)
   if(box.dataset.html!==markup){
@@ -189,8 +189,8 @@ export class HUD{
     const fixed=station&&'name' in station
     const where=fixed?station.name:station?plans[station.kind].name:'营地'
     const site=s.inside&&places[s.inside]
-    const titles={map:site?.name??'岛屿地图',note:site&&'actions' in site?site.actions.note.slice(2):'',weather:'时间与天气',bag:'旅行背包',build:'营地建造',station:where,help:'生存手册',reset:'重新开始',recover:'重新出发',demolish:'拆除'+where}
-    const emblems={map:'map',note:'star',weather:'sun',bag:'bag',build:'hammer',station:station?.kind??'fire',help:'star',reset:'sun',recover:'heart',demolish:'hammer'}
+    const titles={map:site?.name??'岛屿地图',note:site&&'actions' in site?site.actions.note.slice(2):'',weather:'时间与天气',bag:'旅行背包',build:'营地建造',station:where,help:'生存手册',reset:'重新开始',recover:'重新出发',demolish:'拆除'+where,exchange:'导入旅程'}
+    const emblems={map:'map',note:'star',weather:'sun',bag:'bag',build:'hammer',station:station?.kind??'fire',help:'star',reset:'sun',recover:'heart',demolish:'hammer',exchange:'bag'}
     const canClose=menu!=='recover'
     let body=''
     if(menu==='map')body=s.inside&&this.room?roomGuide(s.inside,this.room,this.fix,s):atlas(s,this.fix,this.pin)
@@ -200,11 +200,12 @@ export class HUD{
     }
     else if(menu==='weather')body=report(this.store)
     else if(menu==='bag'){
+      if(!b[this.selected])this.selected=items.find(item=>b[item]>0)??'wood'
       const k=this.selected
       body=`${grid(pack(s),k)}${instructions()}
-        <div class="detail"><div><strong>${names[k]} × ${b[k]}</strong><p>${desc[k]}</p></div>
+        <div class="detail"><div><strong>${count(b)?names[k]+' × '+b[k]:'背包还是空的'}</strong><p>${count(b)?desc[k]:'靠近树木、蓝晶矿或野莓丛，长按 E 采集。'}</p></div>
         <aside>${k==='berry'||k==='meal'?button('食用',k,'primary',b[k]===0):site?'':button('查看建造','hammer','primary')}
-        ${button('丢弃 1 件','discard','text',!b[k])}</aside></div>
+        ${b[k]?button('丢弃 1 件','discard','text'):''}</aside></div>
         <div class="subline">随身工具 <b>${s.upgraded?'已强化 · 采集力 ×2':'基础 · 可在工作台强化'}</b></div>
         <div class="gear">${(['axe','pick'] as const).map(t=>button(icon(t,38)+names[t]+(t===s.tool?' · 已装备':''),t,t===s.tool?'picked':'')).join('')}</div>`
     }else if(menu==='build'){
@@ -245,8 +246,15 @@ export class HUD{
       <p>靠近风车门、矿井升降架或沉船破口按 E 进入。室内按 M 查看平面图，阅读手记、启动机关、搜寻补给。按 R 回到入口外。</p>
       <p>岛上有 ${stars.length} 颗星芒，拾取可恢复体力与生命。天黑后在室外远离火源会受冻，饥饿时会失去生命。帐篷可以过夜，营火可以烤野莓和取暖。</p>
       <small>${this.store.writable?'自动保存在当前浏览器 · 第 '+this.store.day+' 天':'存档不可用，本次进度可能无法保留'}</small></div>
-      <div class="cargo-tools"><span>与 Windows 版交换进度</span>${button('导出存档','export')}${button('导入存档','import')}</div>
+      <div class="cargo-tools"><span>与 Windows 版交换进度</span>${button('导出存档','export')}${button('导入存档','import')}<input id="journey-file" type="file" accept=".json,application/json" hidden></div>
       <footer>${button('重新开始','reset','text')}${button('继续探索','close','primary')}</footer>`
+    }else if(menu==='exchange'&&this.store.pending){
+      const next=this.store.pending
+      body=`<div class="subline">第 ${dayOf(next.minute)} 天 · ${clock(next.minute)}<b>${next.inside?places[next.inside].name:'海岛户外'}</b></div>
+        <div class="detail">${icon('bag',56)}<div><strong>背包 ${count(next.bag)} 件 · 星芒 ${next.stars.length} 颗</strong>
+        <p>自建营地 ${next.camp.length} 座 · 家庭储物 ${count(next.homeStorage)} 件</p></div></div>
+        <p>将替换当前浏览器第 ${this.store.day} 天的进度。导入前会保留一次本机备份。</p>
+        <footer>${button('取消','back','text')}${button('确认导入','load-journey','primary')}</footer>`
     }else if(menu==='reset'||menu==='demolish'){
       body=`<p class="ask">${menu==='reset'?'清除此浏览器的当前存档，从第一天重新开始？背包和营地将被清空。':'拆除后全部材料将退回背包。确定拆除吗？'}</p>
         <footer>${button('取消','back','text')}${button('确认'+(menu==='reset'?'重新开始':'拆除'),'confirm','danger')}</footer>`

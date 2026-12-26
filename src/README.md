@@ -1,6 +1,6 @@
 # 源码导览
 
-[项目主页](../README.md) · [配表手册](../config/README.md) · [AI 交接](../AI_HANDOFF.md)
+[项目主页](../README.md) · [配表手册](../config/README.md) · [Unity 工程](../docs/UNITY.md) · [AI 交接](../AI_HANDOFF.md)
 
 ## 从启动到第一帧
 
@@ -20,10 +20,23 @@
 | [rooms](rooms/) | `room.ts` 约定场景、出生点、碰撞盒、交互点和更新函数。`homeRoom.ts`、`millRoom.ts`、`mineRoom.ts`、`wreckRoom.ts` 分别生成灯塔、磨坊、矿井、船舱。 |
 | [ui](ui/) | `hud.ts` 管理状态、背包、建造、提示和弹窗。`journal.ts` 绘制天气、岛图和室内图。`icons.ts`、`chartIcons.ts` 生成矢量图标。`ui.css`、`survival.css`、`journal.css` 按入口导入顺序叠加。 |
 
+## 与 Unity 对照修改
+
+| 功能 | Three.js | Unity 的 Assets/Windrest |
+| --- | --- | --- |
+| 启动与存档 | `main.ts`、`game/store.ts` | `Runtime/IslandGame.cs`、`IslandData.cs`、`JourneyFile.cs` |
+| 地表、角色与交互 | `world/island.ts`、`core/physics.ts`、`core/controls.ts` | `Runtime/Explorer.cs`、`Harvest.cs`、`Camp.cs` |
+| 室内与机关 | `rooms/`、`game/expedition.ts` | `Runtime/Expedition.cs`、`Mechanism.cs` |
+| 热带树与角色动作 | `visuals/nursery.ts`、`core/controls.ts`、`game/survival.ts` | `Editor/WindrestImporter.cs`、`Runtime/Explorer.cs` |
+| 拖动和转移 | `game/pack.ts`、`ui/pack.ts`、`ui/pack.css` | `Runtime/Backpack.cs`、`UI/Inventory.cs`、`UI/Windrest.uss` |
+| 昼夜与天气 | `world/climate.ts`、`visuals/ocean.ts` | `Runtime/WeatherBook.cs`、`Environment.cs`、`Shaders/` |
+
+[共享资源生成器](../scripts/island-source.mjs) 从 TypeScript 读取地形、场景、图标和天气着色器。网格、碰撞体及动作导入 Unity 后由 C# 驱动。修改控制、物品或生存规则时仍需独立实现和测试两端的行为。
+
 ## 需要同时检查的地方
 
 - **角色**　[Workshop.blend](../art/Workshop.blend) 的 Scout 集合导出为 traveler.glb。相机与控制器使用角色节点，工具挂在 ArmR。移动挂点后检查手、工具、影子与脚底高度。
 - **场景**　Blender 用 Z 轴朝上，Three.js 用 Y 轴朝上。平面坐标写成 `[x,z]`，高度单列，缩放约每单位一米。固定模型位置、地面整平、入口提示、物理和地图需要相互对齐。室内为独立场景，碰撞在物理世界中上移 48 米，共用角色控制器。
 - **采集和建造**　采集完成时移除碰撞并记录绝对成熟时刻。升级、满背包、建筑覆盖和角色占位都会影响结果。移动模式确认前保留原物件，确认后更新原建筑数据和碰撞体。拆除核对返料、箱内物资与背包容量。
 - **配表**　调整 JSON 后运行 `npm run check` 并实玩。改变地形或点位须重新走道路、入口和楼梯。改变数值时同步界面说明与[游玩手册](../docs/PLAY.md)。CSV 为生成物，游戏读取 JSON。
-- **网页和独立版**　[打包脚本](../scripts/package-game.mjs) 会内联 Vite 生成的样式、主程序、图标、两份 GLB 与许可。新增异步模块或外部资源时记得验证断网下的独立版。
+- **网页和独立版**　[打包脚本](../scripts/package-game.mjs) 会内联 Vite 生成的样式、主程序、图标、三份 GLB 与许可。新增异步模块或外部资源时记得验证断网下的独立版。

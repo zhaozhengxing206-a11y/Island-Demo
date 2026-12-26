@@ -1,0 +1,33 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Windrest.uss" />
+    <ui:VisualElement name="windrest" class="wind full">
+        <ui:VisualElement name="camera-drag" class="full" />
+        <ui:VisualElement name="hud" class="full" picking-mode="Ignore">
+            <ui:VisualElement name="signs" class="full" picking-mode="Ignore" />
+            <ui:VisualElement class="header row" picking-mode="Ignore">
+                <ui:VisualElement name="almanac" class="row" />
+                <ui:VisualElement name="actions" class="row" />
+            </ui:VisualElement>
+            <ui:VisualElement name="objective" class="glass" />
+            <ui:VisualElement name="vitals" class="glass" />
+            <ui:VisualElement name="bottom" class="center-x" picking-mode="Ignore">
+                <ui:VisualElement name="prompt" class="row" />
+                <ui:VisualElement name="belt" class="row glass" />
+                <ui:VisualElement name="placement" class="glass" />
+            </ui:VisualElement>
+            <ui:VisualElement name="nav" class="center-x" picking-mode="Ignore"/>
+            <ui:VisualElement name="flight" />
+            <ui:VisualElement name="touch" class="full" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="modal" class="full">
+            <ui:VisualElement name="paper">
+                <ui:VisualElement name="masthead" class="row" />
+                <ui:VisualElement name="contents" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="feedback" class="center-x" picking-mode="Ignore">
+            <ui:Label name="toast" class="glass" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="drag-layer" class="full" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

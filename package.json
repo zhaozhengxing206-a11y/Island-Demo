@@ -4,6 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "update": "node scripts/update.mjs",
+    "grove": "node art/blender.mjs grove",
+    "sync:both": "node scripts/update.mjs --shared --art",
+    "sync:unity": "node scripts/bake-island.mjs",
     "dev": "vite --host 127.0.0.1 --port 5186 --strictPort --open",
     "catalog": "node scripts/catalog.mjs",
     "check": "tsc --noEmit && npm run catalog",
@@ -20,6 +24,7 @@
     "three": "~0.180.0"
   },
   "devDependencies": {
+    "@napi-rs/canvas": "0.1.80",
     "@types/three": "~0.180.0",
     "fflate": "0.8.4",
     "typescript": "~5.9.3",

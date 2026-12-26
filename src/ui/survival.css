@@ -53,7 +53,7 @@ dialog{background:transparent;padding:0;border:0;max-width:95vw;max-height:94dvh
 dialog::backdrop{background:#04253275;backdrop-filter:blur(6px)}
 .sheet{max-width:100%;width:min(625px,94vw);background:linear-gradient(150deg,#fffbee,#ffefce);border:3px solid #ffeccc;border-radius:24px;overflow:hidden;font-weight:600;font-size:14px}
 .sheet.build{width:min(766px,94vw)}
-.sheet:is(.help,.reset,.demolish,.recover){width:min(486px,94vw)}
+.sheet:is(.help,.reset,.demolish,.recover,.exchange){width:min(486px,94vw)}
 .heading{display:flex;align-items:center;background:linear-gradient(120deg,#187968,#155961);padding:10px 22px;color:#fff6d6;gap:10px;box-shadow:0 3px 0 #d7bb80}
 .heading h2{font-weight:800;font-size:23px;letter-spacing:.06em}
 .sheet.station{width:min(596px,94vw)}.sheet .close{margin-left:auto;flex-shrink:0;display:grid;place-items:center;background:#10383680;border-radius:50%;width:34px;height:34px;padding:0;font:28px/1 'Segoe UI',sans-serif;color:#fff9df}

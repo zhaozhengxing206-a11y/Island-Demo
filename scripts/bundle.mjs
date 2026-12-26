@@ -22,7 +22,7 @@ function walk(dir,pattern) {
 }
 for(const path of [
   'README.md','AGENTS.md','AI_HANDOFF.md','.gitignore','.gitattributes','.nvmrc',
-  'package.json','package-lock.json','tsconfig.json','index.html','Play.cmd','Edit.cmd','Export.cmd'
+  'package.json','package-lock.json','tsconfig.json','index.html','Play.cmd','Edit.cmd','Export.cmd','Update.cmd'
 ])add(path)
 walk('art',/\.(blend|py|mjs|md)$/)
 walk('public',/\.(glb|svg|png|jpg|webp|ogg|wav|txt)$/)
@@ -30,9 +30,16 @@ walk('config',/\.(json|md)$/)
 walk('catalog',/\.(csv|md)$/)
 walk('src',/\.(ts|css|md)$/)
 walk('scripts',/\.mjs$/)
-walk('docs',/\.(md|svg)$/)
+walk('docs',/\.(md|svg|txt)$/)
+// Unity reconstructs Library from exactly these three source directories.
+// Never include preferences, the machine's editor install or any player saves.
+walk('WindrestUnity/Assets',/\.(asset|meta|unity|prefab|mat|shader|hlsl|shadergraph|inputactions|isle|cs|asmdef|asmref|uxml|uss|tss|ttf|png|jpg|svg|json|md|txt|anim|controller|scenetemplate)$/i)
+walk('WindrestUnity/Packages',/\/(manifest|packages-lock)\.json$/)
+walk('WindrestUnity/ProjectSettings',/\.(asset|txt|json|xml)$/)
 walk('dist',/\.(html|js|css|glb|svg|png|jpg|webp|ogg|wav|txt|wasm)$/)
-for(const path of ['art/Workshop.blend','dist/index.html','dist/Windrest.html','src/main.ts','docs/DEPLOY.md']){
+for(const path of ['art/Workshop.blend','art/Grove.blend','dist/index.html','dist/Windrest.html','src/main.ts',
+  'docs/DEPLOY.md','docs/UNITY.md','WindrestUnity/ProjectSettings/ProjectVersion.txt','WindrestUnity/Packages/manifest.json',
+  'WindrestUnity/Assets/Windrest/Scenes/Island.unity','WindrestUnity/Assets/Windrest/Resources/Port/traveler.isle']){
   if(!files.has(path))throw Error('Missing '+path)
 }
 const manifest=[...files].map(([path,buf])=>sha256(buf)+'  '+path+'\n').join('')

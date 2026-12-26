@@ -100,8 +100,14 @@ const waves=noise+`
     c+=vec3(1.,.69,.36)*glint*(.62+.48*dusk);
     float foam=smoothstep(.79-.12*wind,.83-.1*wind,wave)*smoothstep(.42,.7,chop)
       *(1.-smoothstep(54.,123.,dist));
-    foam+=1.-smoothstep(.141,.157,surf+.02*wave);
-    foam+=1.-smoothstep(.003,.009,abs(surf-.22+.02*wave));
+    // The southern beach slopes under the sea before the modelled cliff rim.
+    // Break the surf into short crests and leave the swimming area readable.
+    float inlet=smoothstep(36.,43.,p.y)*smoothstep(1.,8.,p.x)*(1.-smoothstep(32.,39.,p.x));
+    float swash=surf+inlet*.053+.014*wave;
+    float lace=wave*.55+chop*.45;
+    foam+=(1.-smoothstep(.026,.079,swash))*(.19+.64*smoothstep(.24,.71,lace));
+    foam+=(1.-smoothstep(.004,.016,abs(swash-.077)))*(.26+.61*chop);
+    foam+=(1.-smoothstep(.003,.013,abs(swash-.22)))*smoothstep(.22,.61,lace);
     c=mix(c,vec3(1.,.995,.94),min(foam,1.));
     c=mix(c,mix(vec3(.56,.84,.97),vec3(.91,.59,.55),dusk),smoothstep(46.,176.,dist));
     vec3 midnight=vec3(.023,.137,.266)+vec3(.01,.18,.18)*shallows+.043*chop;

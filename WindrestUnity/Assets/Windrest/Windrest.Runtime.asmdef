@@ -1,0 +1,13 @@
+{
+  "name": "Windrest.Runtime",
+  "rootNamespace": "Windrest",
+  "references": [
+    "Unity.InputSystem",
+    "Unity.Collections",
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.RenderPipelines.Core.Runtime.Shared",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Universal.Config.Runtime"
+  ],
+  "autoReferenced": true
+}

@@ -6,7 +6,7 @@ import {stars} from '../world/terrain'
 import {clamp,smooth} from '../core/geometry'
 import {toolArt} from '../visuals/forageArt'
 import {HUD,el,notice,panel,type Menu} from '../ui/hud'
-import {Store,empty,count,items,names,CAP,CHEST,PANTRY,CAMP_LIMIT,furniture,amount,canPay,plans,kinds,transfer,upgrade,type Item,type Kind,type Station} from './store'
+import {Store,readJourney,empty,count,items,names,CAP,CHEST,PANTRY,CAMP_LIMIT,furniture,amount,canPay,plans,kinds,transfer,upgrade,type Item,type Kind,type Station} from './store'
 import {nodeLabel,Wilderness,type Node} from './wilderness'
 import {covers,type Physics} from '../core/physics'
 import {Expedition} from './expedition'
@@ -161,6 +161,7 @@ export class Survival{
     this.audio.pickup(n);this.persist()
   }
   open(menu:Menu,b?:Station){
+    if(menu!=='exchange')this.store.pending=undefined
     this.clearInput()
     this.held=false;this.swing=0;this.strikeAt=undefined
     this.hud.location(this.player.position,this.yaw)
@@ -171,6 +172,7 @@ export class Survival{
     this.island.cancel();this.hud.blueprint(null);this.held=false
   }
   private close(){
+    this.store.pending=undefined
     this.held=false;this.clearInput()
     panel.close();this.hud.draw()
   }
@@ -193,19 +195,28 @@ export class Survival{
     if(this.swimming&&(op==='hammer'||op.startsWith('plan-')))return this.feedback('游到岸上再建造')
     if(panel.open&&m==='recover'&&op!=='recover'&&op!=='recover-home')return
     if(op==='close'){this.close();return}
-    if(op==='back'){this.open(m==='reset'?'help':'station');return}
+    if(op==='back'){this.open(m==='reset'||m==='exchange'?'help':'station');return}
     if(op==='help'){this.open('help');return}
     if(op==='export'&&m==='help'){this.persist();this.store.exchange();return}
     if(op==='import'&&m==='help'){
-      const picker=document.createElement('input')
-      picker.type='file';picker.accept='.json,application/json'
+      const picker=el('journey-file') as HTMLInputElement
+      picker.value=''
       picker.onchange=async()=>{
         const file=picker.files?.[0]
         if(!file)return
-        try{await this.store.replace(file)}
-        catch{this.feedback('存档不兼容或空间不足 · 已保留原进度')}
+        try{
+          if(file.size>4*1024*1024)throw Error('File too large')
+          const data=readJourney(await file.text())
+          if(!picker.isConnected||!panel.open)return
+          this.store.pending=data;this.open('exchange')
+        }catch{this.feedback('存档不兼容或文件过大 · 已保留原进度')}
       }
       picker.click();return
+    }
+    if(op==='load-journey'&&m==='exchange'&&panel.open){
+      try{this.store.replace()}
+      catch{this.feedback('无法写入浏览器存储 · 已保留原进度')}
+      return
     }
     if(s.inside){
       if(op==='leave'){
@@ -464,8 +475,8 @@ export class Survival{
     if(this.swing>0){
       this.swing=Math.max(0,this.swing-dt)
       const u=1-this.swing/.58
-      const blend=1-smooth(u,.68,1)
-      grip.rotation.x=(-1.29-.52*smooth(u,.31,.55)) * blend-1.29*(1-blend)
+      const hit=smooth(u,.31,.55)
+      grip.rotation.x-=1.09*smooth(u,0,.31)*(1-hit)+.52*hit*(1-smooth(u,.68,1))
       if(this.strikeAt&&u>=.54){this.impact(this.strikeAt);this.strikeAt=undefined}
       if(!this.swing&&this.held)this.interact()
     }

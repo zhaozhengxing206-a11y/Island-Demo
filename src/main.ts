@@ -80,7 +80,7 @@ async function main(){
             vec3 delta=surface-cameraPosition;
             float f=dot(gaze,delta)/max(.001,dot(gaze,gaze));
             if(f<.976){
-              float radius=mix(2.15,1.04,smoothstep(.13,1.,f));
+              float radius=mix(2.12,.65,smoothstep(.12,1.,f));
               float fade=smoothstep(.8*radius,1.18*radius,length(delta-gaze*f));
               float dither=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
               if (fade<=dither) discard;

@@ -162,6 +162,7 @@ export function readJourney(raw:string){
 }
 export class Store{
   data=fresh()
+  pending?:Data
   writable=true
   loaded=false
   constructor(){
@@ -185,10 +186,9 @@ export class Store{
     link.href=URL.createObjectURL(blob);link.download='Windrest.json';link.click()
     setTimeout(()=>URL.revokeObjectURL(link.href),30000)
   }
-  async replace(file:File){
-    if(file.size>4*1024*1024)throw Error('File too large')
-    const data=readJourney(await file.text())
-    if(!window.confirm('导入第 '+dayOf(data.minute)+' 天的存档？\n将替换本机进度，并保留一次导入前的备份。'))return
+  replace(){
+    const data=this.pending
+    if(!data)throw Error('No pending journey')
     const original=localStorage.getItem(key)
     if(original)localStorage.setItem(key+'.backup',original)
     localStorage.setItem(key,JSON.stringify(data))

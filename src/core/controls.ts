@@ -17,6 +17,10 @@ export function controls(camera:T.PerspectiveCamera,player:T.Object3D,beacon:T.O
   const pos=player.position,velocity=new V(),direction=new V(),pivot=new V(),offset=new V()
   const part=(name:string)=>player.getObjectByName(name)!
   const [body,al,ar,ll,lr,tail]=['Body','ArmL','ArmR','LegL','LegR','Scarf'].map(part)
+  // Keep Rapier on the submerged shelf while the rig follows the swell.
+  const rig=new T.Group()
+  rig.add(...player.children)
+  player.add(rig)
   const mixer=new T.AnimationMixer(player)
   const loops=Object.fromEntries(clips.map(clip=>[clip.name,mixer.clipAction(clip)]))
   let current:T.AnimationAction|undefined
@@ -29,7 +33,7 @@ export function controls(camera:T.PerspectiveCamera,player:T.Object3D,beacon:T.O
   const touch=new T.Vector2()
   let yaw=0,pitch=.135,zoom=7.25,arm=zoom
   let phase=0,stride=0,wasGrounded=true,jump=false,flight=false
-  let dusk=game.dusk,foot=0
+  let dusk=game.dusk,foot=0,drift=0
   let saved=[0,0]
   const reset=()=>{
     pos.set(start[0],ground(...start),start[1])
@@ -195,7 +199,8 @@ export function controls(camera:T.PerspectiveCamera,player:T.Object3D,beacon:T.O
       // Shorten the boom at solid walls but leave enough room for a full-body view.
       const dist=game.placing?Math.max(zoom,7):zoom
       const angle=game.placing?Math.max(pitch,.71):pitch
-      const lookHeight=game.indoors?1.31:1.17+zoom*.175
+      const lookHeight=game.indoors?1.31:game.swimming?min(1.55,zoom*.235):
+        min(1.17+zoom*.175,.225*zoom+.81*T.MathUtils.smoothstep(zoom,3.2,7.25))
       pivot.copy(pos);pivot.y+=lookHeight
       if(game.placing){pivot.x-=sin(yaw)*.85;pivot.z-=cos(yaw)*.85}
       offset.set(sin(yaw)*cos(angle),sin(angle),cos(yaw)*cos(angle))
@@ -229,9 +234,14 @@ export function controls(camera:T.PerspectiveCamera,player:T.Object3D,beacon:T.O
       }
     }
     const speed=flight?0:velocity.length()
+    drift+=game.climate.air.wind*dt
     ripple.visible=game.swimming
+    rig.position.y=0
     if(ripple.visible){
-      ripple.position.set(pos.x,.087,pos.z)
+      const roll=sin(pos.x*.33-pos.z*.68+time*1.7+drift*.4)+.55*sin(-pos.x*.71+pos.z*.25+time*2)
+      const surface=roll*(.014+.115*game.climate.air.wind)
+      rig.position.y=surface-.627-pos.y
+      ripple.position.set(pos.x,surface+.049,pos.z)
       const f=time%1
       ripple.scale.set(1+f,.92+f,1);ripple.material.opacity=.7*(1-f)
     }

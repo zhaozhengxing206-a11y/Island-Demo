@@ -15,6 +15,9 @@
 | 昼夜长度、天气与雨天生长 | [climate.json](./climate.json) | `dayLengthMinutes`、`conditions`、`rainGrowthRate` |
 | 场景手记、提示和一次性奖励 | [discoveries.json](./discoveries.json) | `mill`、`mine`、`wreck` |
 | Blender 工程与运行时模型 | [models.json](./models.json) | `source`、`collection`、`file`、`requiredNodes` |
+| 热带树品种与分布 | [grove.json](./grove.json) | 键为 `Grove.blend` 的网格名，`sites` 为现有树木的 X、Z 坐标 |
+
+两端共用八份配置。移动热带树时要同时更新 `resource-sites.json` 与 `grove.json`。只换品种时保留原资源种类和坐标，旧档保留采集进度。改完可执行 `npm run sync:unity` 导出 Unity 资源，或运行 `npm run update -- --no-art` 一起更新两个版本。
 
 ## 改一处资源的产量
 
