@@ -1,0 +1,12 @@
+{
+  "name": "Windrest.Editor",
+  "rootNamespace": "Windrest.Editor",
+  "references": [
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.RenderPipelines.Core.Runtime.Shared",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Universal.Config.Runtime"
+  ],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}

@@ -27,5 +27,7 @@ WindrestUnity/*.pidb
 WindrestUnity/*.suo
 WindrestUnity/*.unitypackage
 WindrestUnity/.unity/
+WindrestUnity/ProjectSettings/PackageManager.policy
+WindrestUnity/.unity-pipeline-runtime-port
 WindrestUnity/Assets/StreamingAssets/aa.meta
 WindrestUnity/Assets/StreamingAssets/aa/
