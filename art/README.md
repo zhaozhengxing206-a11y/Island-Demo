@@ -33,7 +33,7 @@
 
 未指定时，启动器依次尝试本机常用安装位置和 `PATH` 中的 `blender`。在同一安装目录发现多个带版本号的安装时优先选择 4.5。
 
-- Windows 先尝试项目旁的 `../blender-4.5.18-windows-x64/blender.exe`，再查找系统和当前用户的 `Blender Foundation` 安装目录。
+- Windows 先查找项目内的 `.tools/blender-4.5.18-windows-x64/blender.exe`，再尝试旧版的相邻目录、系统和当前用户的 Blender 安装目录。便携版会随整个工作区移动，仅在本机使用，不纳入 Git 或迁移 ZIP。请只放入来自可信来源的 Blender 程序。
 - macOS 查找 `/Applications` 与 `~/Applications` 下的 Blender 应用包，以及 Homebrew 常用路径。
 - Linux 查找 `~/.local/bin`、`/opt/blender`、`/opt/blender-*`、`/usr/local/bin`、`/usr/bin` 与 `/snap/bin`。
 

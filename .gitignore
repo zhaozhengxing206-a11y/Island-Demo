@@ -1,4 +1,5 @@
 .aitest/
+/.tools/
 node_modules/
 dist/
 releases/

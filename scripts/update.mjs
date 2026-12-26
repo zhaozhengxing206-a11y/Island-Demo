@@ -114,7 +114,7 @@ if(!only&&process.platform!=='win32')throw Error('自动构建 Windows 版请使
 // Some URP importers still resolve package files through the Windows MAX_PATH
 // limit. The longest affected shader in this editor adds 155 characters.
 if(!only&&project.length+155>=260){
-  console.warn('WindrestUnity 的完整路径有 '+project.length+' 个字符。部分 Unity 渲染包可能无法导入。建议先把整个项目放到短目录，如 D:\\Island-Demo。')
+  console.warn('WindrestUnity 的完整路径有 '+project.length+' 个字符。部分 Unity 渲染包可能无法导入。建议把整个项目移到短目录，路径示例见 docs/DEPLOY.md。')
 }
 const marker=join(local,'syncing')
 let owned=false

@@ -18,7 +18,7 @@
 
 ## 解压与校验
 
-Windows 开发请优先使用短目录，例如 `D:\Island-Demo`。不要把工程放进多层嵌套的下载或备份目录。实测 Unity 6.7 的渲染依赖会在 `WindrestUnity` 目录下再增加最多 155 个字符的着色器路径。路径过长时，首次导入即使正常退出，也可能漏掉个别渲染包文件。
+Windows 上建议使用短路径。以 `D:\AI-Projects\Windrest` 为例，可以把解压得到的 `Island-Demo` 整个文件夹移到 `D:\AI-Projects`，再将它改名为 `Windrest`。确认 `package.json` 直接位于 `Windrest` 下，Unity Hub 应添加其中的 `WindrestUnity`。不要把工程放进多层嵌套的下载或备份目录。实测 Unity 6.7 的渲染依赖会在 `WindrestUnity` 目录下再增加最多 155 个字符的着色器路径。路径过长时，首次导入即使正常退出，也可能漏掉个别渲染包文件。
 
 完整迁移包直接解压到可写目录。根目录有 `package.json`、`art/Workshop.blend`、`art/Grove.blend`、`WindrestUnity`、`src/main.ts` 和 `AI_HANDOFF.md`。请保留点号开头的项目配置文件。ZIP 自带 `dist` 和 `SHA256SUMS.txt`，不携带 `.git`、`node_modules`、用户存档、已安装的软件、缓存或测试目录。Windows 试玩版单独打包。
 
@@ -26,7 +26,7 @@ Windows 开发请优先使用短目录，例如 `D:\Island-Demo`。不要把工�
 
 ## 开发环境
 
-**从完整 ZIP 接手**　解压后在 `Island-Demo` 根目录打开终端。**从 Git 接手**　如需原始历史，在终端执行以下两条命令。仓库源码不带 `dist`，随后可自行构建。
+**从完整 ZIP 接手**　解压后在包含 `package.json` 的项目根目录打开终端。**从 Git 接手**　如需原始历史，在终端执行以下两条命令。仓库源码不带 `dist`，随后可自行构建。
 
 ```sh
 git clone https://github.com/zhaozhengxing206-a11y/Island-Demo.git

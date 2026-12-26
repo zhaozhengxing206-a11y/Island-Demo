@@ -216,13 +216,17 @@ namespace Windrest.Editor
             if(!assetPath.StartsWith("Assets/Windrest/Resources/Port/"))return;
             var texture=(TextureImporter)assetImporter;
             bool land=assetPath.EndsWith("/Meadow.png");
-            texture.sRGBTexture=true;
-            texture.mipmapEnabled=land;
-            texture.maxTextureSize=land?4096:1024;
-            texture.npotScale=TextureImporterNPOTScale.None;
-            texture.wrapMode=TextureWrapMode.Clamp;
-            texture.anisoLevel=land?8:1;
-            texture.textureCompression=land?TextureImporterCompression.CompressedHQ:TextureImporterCompression.Uncompressed;
+            // Avoid dirtying existing import settings when rebuilding Library in a new workspace.
+            int size=land?4096:1024, aniso=land?8:1;
+            var compression=land?TextureImporterCompression.CompressedHQ:TextureImporterCompression.Uncompressed;
+            if(!texture.sRGBTexture)texture.sRGBTexture=true;
+            if(texture.mipmapEnabled!=land)texture.mipmapEnabled=land;
+            if(texture.maxTextureSize!=size)texture.maxTextureSize=size;
+            if(texture.npotScale!=TextureImporterNPOTScale.None)texture.npotScale=TextureImporterNPOTScale.None;
+            if(texture.wrapModeU!=TextureWrapMode.Clamp||texture.wrapModeV!=TextureWrapMode.Clamp||texture.wrapModeW!=TextureWrapMode.Clamp)
+                texture.wrapMode=TextureWrapMode.Clamp;
+            if(texture.anisoLevel!=aniso)texture.anisoLevel=aniso;
+            if(texture.textureCompression!=compression)texture.textureCompression=compression;
         }
     }
 }

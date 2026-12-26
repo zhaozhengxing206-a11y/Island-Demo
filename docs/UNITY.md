@@ -4,12 +4,14 @@
 
 ## 先跑起来
 
-Windows 开发建议解压到 `D:\Island-Demo` 这样的短路径。首次打开时如果看到 `PackageCache` 下的 `.urtshader` 报 `DirectoryNotFoundException`，先检查 `WindrestUnity` 的完整路径。请在新短目录解压一份完整工程，再从 Hub 打开。一般不需要修改系统设置。
+Windows 开发建议使用短路径。以项目根目录 `D:\AI-Projects\Windrest` 为例，Unity Hub 应添加 `D:\AI-Projects\Windrest\WindrestUnity`。双击根目录的 `Edit.cmd` 可打开 Blender 工作台，`Play.cmd` 可启动 Three.js 网页版。首次打开时如果看到 `PackageCache` 下的 `.urtshader` 报 `DirectoryNotFoundException`，先检查 `WindrestUnity` 的完整路径。请在新短目录解压一份完整工程，再从 Hub 打开。一般不需要修改系统设置。
 
 - **只玩 Windows 版**　把 `releases/Windrest-Windows.zip` 完整解压到可写目录，打开 `Windrest-Windows/Windrest.exe`。保留同目录的数据、运行库和许可文件。朋友无需安装 Unity、Blender 或 Node。
 - **打开 Unity 工程**　安装与 [ProjectVersion.txt](../WindrestUnity/ProjectSettings/ProjectVersion.txt) 匹配的 Unity 6 编辑器和 Windows x64 Mono 支持，在自己的设备登录并激活有效的 Unity 许可。用 Hub 添加 `WindrestUnity` 文件夹，首次打开等待包解析和资源导入。打开 `Assets/Windrest/Scenes/Island.unity`，按播放。初次安装和包还原可能要联网。
 - **只改网页**　安装 Node.js 22 和 npm。根目录运行 `npm ci`、`npm run dev`。默认试玩地址为 `http://127.0.0.1:5186/`。也可打开迁移包里的 `dist/Windrest.html`。
 - **改美术或两端共用内容**　使用 Blender 4.5 LTS、Node.js 22 和 Unity。在项目根目录运行 `npm ci`。Blender 自带所需 Python 与 glTF 导出器。后台导出读取上次保存的工程。日常开发无需 MCP。
+
+如果使用本地便携版，可以把 Blender 4.5.18 Windows x64 整个文件夹放到工程根目录下的 `.tools/blender-4.5.18-windows-x64/`。`BLENDER_EXE` 有更高优先级。将已有工作区搬到新目录后，用 Hub 添加新路径下的 `WindrestUnity`，首次运行 `Update.cmd` 以登记该路径的自动构建设置。若保留了网页发布工作树，在仓库根目录运行 `git worktree list` 检查它也在新路径。
 
 ## 保存修改和构建
 

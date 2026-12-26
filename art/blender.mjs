@@ -31,6 +31,7 @@ function versions(dir, pattern) {
 
 function* installations() {
   if (process.platform === 'win32') {
+    yield resolve(root, '.tools/blender-4.5.18-windows-x64/blender.exe')
     yield resolve(root, '../blender-4.5.18-windows-x64/blender.exe')
     const machine = env.ProgramW6432 || env.ProgramFiles || 'C:/Program Files'
     const user = env.LOCALAPPDATA && join(env.LOCALAPPDATA, 'Programs')
